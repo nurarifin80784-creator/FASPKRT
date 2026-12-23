@@ -7,12 +7,15 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
-import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.util.Log
+import android.webkit.ConsoleMessage
 import android.webkit.CookieManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -32,6 +35,10 @@ class MainActivity : AppCompatActivity() {
     private val appsScriptUrl =
         "https://script.google.com/macros/s/AKfycbzjJmQcgKRsXGqoGiqWdvv7k3gVQNO0_3ptdCWcKv98ZguaFRgBED_PWTmTbrDRxaxjQA/exec"
     private val offlineUrl = "file:///android_asset/index.html"
+
+    companion object {
+        private const val TAG = "FASPKRT_WEBVIEW"
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -76,10 +83,22 @@ class MainActivity : AppCompatActivity() {
         settings.allowFileAccess = true
         settings.allowContentAccess = true
         settings.javaScriptCanOpenWindowsAutomatically = true
+        settings.setSupportMultipleWindows(false)
         settings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
         settings.userAgentString = settings.userAgentString.replace("; wv", "")
 
-        webView.webChromeClient = WebChromeClient()
+        webView.webChromeClient = object : WebChromeClient() {
+            override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean {
+                consoleMessage?.let {
+                    Log.d(
+                        TAG,
+                        "JS [${it.messageLevel()}] ${it.sourceId()}:${it.lineNumber()} -> ${it.message()}"
+                    )
+                }
+                return true
+            }
+        }
+
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(
                 view: WebView?,
@@ -117,13 +136,53 @@ class MainActivity : AppCompatActivity() {
                 swipeRefresh.isRefreshing = false
             }
 
+            override fun onReceivedHttpError(
+                view: WebView?,
+                request: WebResourceRequest?,
+                errorResponse: WebResourceResponse?
+            ) {
+                if (request?.isForMainFrame == true) {
+                    swipeRefresh.isRefreshing = false
+                    val code = errorResponse?.statusCode ?: 0
+                    Log.e(TAG, "HTTP Error on main frame: $code (${request.url})")
+                    if (code == 401 || code == 403) {
+                        view?.loadDataWithBaseURL(
+                            null,
+                            """
+                            <html><body style="font-family:sans-serif;background:#072920;color:#f5f2e8;padding:24px;">
+                              <h3 style="color:#d4af37;">Akses Ditolak (HTTP $code)</h3>
+                              <p>Web App Google Apps Script kemungkinan belum disetel ke <b>Anyone</b> atau butuh login akun Google.</p>
+                            </body></html>
+                            """.trimIndent(),
+                            "text/html",
+                            "utf-8",
+                            null
+                        )
+                    }
+                }
+            }
+
             override fun onReceivedError(
                 view: WebView?,
                 request: WebResourceRequest?,
                 error: WebResourceError?
             ) {
                 if (request?.isForMainFrame == true && !fallbackLoaded) {
+                    val code = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                        error?.errorCode
+                    } else {
+                        null
+                    }
+                    Log.e(TAG, "WebView error code=$code url=${request.url}")
+                    if (code != ERROR_HOST_LOOKUP &&
+                        code != ERROR_CONNECT &&
+                        code != ERROR_TIMEOUT &&
+                        code != ERROR_IO
+                    ) {
+                        return
+                    }
                     fallbackLoaded = true
+                    swipeRefresh.isRefreshing = false
                     view?.loadUrl(offlineUrl)
                 }
             }
