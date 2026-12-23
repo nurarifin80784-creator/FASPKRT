@@ -3,7 +3,6 @@ window.FASPKRT_CONFIG = {
   version: "1.0.0",
   editor: "NUR ARIFIN",
   region: "Kecamatan Simpang Kanan, Rokan Hilir",
-  // Isi URL Web App Google Apps Script (/exec) jika ingin sinkronisasi online
   appsScriptUrl: "",
   offlineFallback: "file:///android_asset/index.html",
   modules: [
