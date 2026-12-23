@@ -2,145 +2,57 @@
 <html lang="id">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FASPKRT 2027</title>
-  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: #072920;
+      color: #f5f2e8;
+      font-family: system-ui, sans-serif;
+    }
+    .card {
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      background: #0f3d30;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: 16px;
+      padding: 24px;
+    }
+    img {
+      width: 112px;
+      height: 112px;
+      object-fit: contain;
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 8px;
+      margin-bottom: 14px;
+    }
+    h1 { margin: 0 0 8px; color: #d4af37; font-size: 1.3rem; }
+    p { margin: 0 0 16px; color: #cfe2db; line-height: 1.5; }
+    button {
+      background: #d4af37;
+      color: #072920;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand-wrap">
-      <img src="./logo.png" alt="Logo FASPKRT 2027" class="logo-img" />
-      <div>
-        <div class="brand">FASPKRT 2027</div>
-        <div class="sub" id="regionLabel">Survei Konsumsi Rumah Tangga</div>
-      </div>
-    </div>
-    <span class="pill" id="netBadge">Offline Ready</span>
-  </header>
-
-  <main class="container">
-    <section class="card" id="loginCard">
-      <h2>Masuk Sesi Pencacahan</h2>
-      <p class="muted">Pilih responden dari daftar atau isi manual untuk mulai mencatat.</p>
-      <div class="grid-2">
-        <label>
-          <span>Preset Responden</span>
-          <select id="respondentPreset"></select>
-        </label>
-        <label>
-          <span>Kode / ID Ruta</span>
-          <input id="rutaCode" type="text" placeholder="Contoh: RT-001" />
-        </label>
-      </div>
-      <label class="mt">
-        <span>Nama Kepala Rumah Tangga / Responden</span>
-        <input id="rutaName" type="text" placeholder="Masukkan nama responden" />
-      </label>
-      <div class="row mt">
-        <button class="btn gold" id="btnStartSession" type="button">Mulai Sesi</button>
-        <button class="btn ghost" id="btnOpenSettings" type="button">Pengaturan URL</button>
-      </div>
-    </section>
-
-    <section class="hidden" id="workspace">
-      <div class="card session-bar">
-        <div>
-          <strong id="activeRutaLabel">-</strong>
-          <div class="muted" id="activeMetaLabel">-</div>
-        </div>
-        <div class="row">
-          <button class="btn small ghost" id="btnSwitchUser" type="button">Ganti</button>
-          <button class="btn small ghost" id="btnOpenSettings2" type="button">URL</button>
-        </div>
-      </div>
-
-      <nav class="tabs" id="moduleTabs" aria-label="Modul Kuesioner"></nav>
-
-      <section class="stats">
-        <div class="stat-box">
-          <small>Total Entri</small>
-          <strong id="statCount">0</strong>
-        </div>
-        <div class="stat-box">
-          <small>Total Nilai (Rp)</small>
-          <strong id="statTotal">Rp 0</strong>
-        </div>
-        <div class="stat-box">
-          <small>Menunggu Sync</small>
-          <strong id="statPending">0</strong>
-        </div>
-      </section>
-
-      <section class="card mt">
-        <h3 id="activeModuleTitle">Modul BL</h3>
-        <form id="entryForm">
-          <div class="grid-2">
-            <label>
-              <span>Preset Komoditas</span>
-              <select id="commodityPreset"></select>
-            </label>
-            <label>
-              <span>Nama Item / Uraian</span>
-              <input id="itemName" type="text" required placeholder="Contoh: Beras Medium (kg)" />
-            </label>
-          </div>
-          <div class="grid-3 mt">
-            <label>
-              <span>Volume / Jumlah</span>
-              <input id="itemQty" type="number" step="0.01" min="0" value="1" required />
-            </label>
-            <label>
-              <span>Harga Satuan (Rp)</span>
-              <input id="itemPrice" type="number" step="1" min="0" value="0" required />
-            </label>
-            <label>
-              <span>Subtotal (Rp)</span>
-              <input id="itemSubtotal" type="text" readonly value="Rp 0" />
-            </label>
-          </div>
-          <label class="mt">
-            <span>Catatan Lapangan</span>
-            <input id="itemNote" type="text" placeholder="Opsional: sumber pembelian, kondisi, dll." />
-          </label>
-          <div class="row mt">
-            <button class="btn gold" type="submit">Simpan Catatan</button>
-            <button class="btn ghost" type="button" id="btnSyncNow">Sync ke Server</button>
-          </div>
-        </form>
-      </section>
-
-      <section class="card mt">
-        <div class="row between">
-          <h3>Daftar Catatan Tersimpan</h3>
-          <div class="row">
-            <button class="btn small ghost" type="button" id="btnExportJson">JSON</button>
-            <button class="btn small ghost" type="button" id="btnExportCsv">CSV</button>
-          </div>
-        </div>
-        <div id="entriesList" class="list mt"></div>
-      </section>
-    </section>
-
-    <section class="card hidden mt" id="settingsPanel">
-      <h3>Pengaturan Koneksi & Data</h3>
-      <label class="mt">
-        <span>URL Google Apps Script Web App (/exec)</span>
-        <input id="scriptUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
-      </label>
-      <div class="row mt">
-        <button class="btn gold" type="button" id="btnSaveSettings">Simpan URL</button>
-        <button class="btn ghost" type="button" id="btnOpenExternal">Buka di WebView</button>
-        <button class="btn ghost" type="button" id="btnCloseSettings">Tutup</button>
-      </div>
-      <p class="muted mt" id="settingsStatus"></p>
-    </section>
-  </main>
-
-  <footer class="footer">
-    FASPKRT 2027 - EDITOR <span id="editorName">NUR ARIFIN</span>
-  </footer>
-
+  <div class="card">
+    <img src="./logo.jpg" alt="Logo FASPKRT 2027" />
+    <h1>FASPKRT 2027</h1>
+    <p>Koneksi ke server Google Apps Script sedang tidak tersedia. Tarik ke bawah atau tekan tombol di bawah untuk memuat ulang.</p>
+    <button type="button" onclick="location.reload()">Muat Ulang</button>
+  </div>
   <script src="./config.js"></script>
-  <script src="./app.js"></script>
 </body>
 </html>
