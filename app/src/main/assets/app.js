@@ -68,8 +68,7 @@
   }
 
   function updateNetworkBadge() {
-    const online = navigator.onLine;
-    el.netBadge.textContent = online ? "Online" : "Offline Ready";
+    el.netBadge.textContent = navigator.onLine ? "Online" : "Offline Ready";
   }
 
   function initPresets() {
@@ -243,7 +242,6 @@
     }
   }
 
-  // Event bindings
   el.itemQty.addEventListener("input", recalcSubtotal);
   el.itemPrice.addEventListener("input", recalcSubtotal);
   el.btnStartSession.addEventListener("click", startSession);
