@@ -1,0 +1,1 @@
+-keep class com.faspkrt2027.app.** { *; }
