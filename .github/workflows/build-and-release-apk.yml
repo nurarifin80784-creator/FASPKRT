@@ -1,0 +1,72 @@
+name: Build & Release FASPKRT 2027 APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install Android SDK
+        run: |
+          set -euo pipefail
+          SDK_ROOT="$RUNNER_TEMP/android-sdk"
+          CMDLINE_DIR="$SDK_ROOT/cmdline-tools/latest"
+          mkdir -p "$CMDLINE_DIR"
+
+          curl -fsSL "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" -o "$RUNNER_TEMP/cmdline.zip"
+          unzip -oq "$RUNNER_TEMP/cmdline.zip" -d "$RUNNER_TEMP/tmp-cmd"
+          mv "$RUNNER_TEMP/tmp-cmd/cmdline-tools/"* "$CMDLINE_DIR/"
+
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$CMDLINE_DIR/bin:$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+
+          yes | "$CMDLINE_DIR/bin/sdkmanager" --sdk_root="$SDK_ROOT" --licenses > /dev/null
+          "$CMDLINE_DIR/bin/sdkmanager" --sdk_root="$SDK_ROOT" \
+            "platform-tools" \
+            "platforms;android-34" \
+            "build-tools;34.0.0"
+
+      - name: Install Gradle & Build Debug APK
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gradle
+          gradle wrapper --gradle-version 8.7 --distribution-type bin
+          chmod +x ./gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: faspkrt-2027-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: Publish APK to GitHub Releases
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: v1.0.0-${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/FASPKRT-2027-debug.apk"
+          gh release create "$TAG_NAME" "$RUNNER_TEMP/FASPKRT-2027-debug.apk" \
+            --title "FASPKRT 2027 ($TAG_NAME)" \
+            --notes "Build otomatis dari commit ${{ github.sha }}."
+            
