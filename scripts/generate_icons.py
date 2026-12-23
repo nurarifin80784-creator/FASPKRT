@@ -1,36 +1,30 @@
 import os
-from PIL import Image, ImageDraw
+from PIL import Image
 
 
 def main() -> None:
-    assets_logo = "app/src/main/assets/logo.png"
+    assets_dir = "app/src/main/assets"
+    os.makedirs(assets_dir, exist_ok=True)
+
     candidates = [
-        "app/src/main/assets/logo.png",
+        "assets/logo.jpg",
         "assets/logo.png",
+        "app/src/main/assets/logo.jpg",
+        "app/src/main/assets/logo.png",
+        "logo.jpg",
         "logo.png",
+        "public/logo.jpg",
         "public/logo.png",
     ]
     found = next((p for p in candidates if os.path.isfile(p)), None)
-
-    if found:
-        img = Image.open(found).convert("RGBA")
-    else:
-        size = 1024
-        img = Image.new("RGBA", (size, size), (7, 41, 32, 255))
-        draw = ImageDraw.Draw(img)
-        pad = 72
-        draw.rounded_rectangle(
-            [pad, pad, size - pad, size - pad],
-            radius=210,
-            fill=(15, 61, 48, 255),
-            outline=(212, 175, 55, 255),
-            width=18,
+    if not found:
+        raise FileNotFoundError(
+            "File logo tidak ditemukan. Simpan logo FASPKRT 2027 di assets/logo.jpg atau app/src/main/assets/logo.jpg."
         )
-        draw.text((225, 360), "FA", fill=(212, 175, 55, 255))
-        draw.text((235, 585), "2027", fill=(245, 242, 232, 255))
 
-    os.makedirs(os.path.dirname(assets_logo), exist_ok=True)
-    img.save(assets_logo, "PNG")
+    img = Image.open(found).convert("RGBA")
+    img.save(os.path.join(assets_dir, "logo.jpg"), "JPEG", quality=95)
+    img.save(os.path.join(assets_dir, "logo.png"), "PNG")
 
     sizes = {
         "mipmap-mdpi": 48,
@@ -43,12 +37,19 @@ def main() -> None:
     for folder, px in sizes.items():
         out_dir = os.path.join("app/src/main/res", folder)
         os.makedirs(out_dir, exist_ok=True)
-        canvas = Image.new("RGBA", (px, px), (7, 41, 32, 255))
-        inner = int(px * 0.82)
-        resized = img.resize((inner, inner), Image.Resampling.LANCZOS)
-        offset = (px - inner) // 2
-        canvas.paste(resized, (offset, offset), resized)
-        canvas.save(os.path.join(out_dir, "ic_launcher.png"), "PNG")
+
+        # Latar putih bersih agar logo FASPKRT 2027 tidak terpotong & tetap kontras
+        canvas = Image.new("RGBA", (px, px), (255, 255, 255, 255))
+        fitted = img.copy()
+        inner = int(px * 0.86)
+        fitted.thumbnail((inner, inner), Image.Resampling.LANCZOS)
+        offset_x = (px - fitted.width) // 2
+        offset_y = (px - fitted.height) // 2
+        canvas.paste(fitted, (offset_x, offset_y), fitted)
+
+        rgb_canvas = canvas.convert("RGB")
+        rgb_canvas.save(os.path.join(out_dir, "ic_launcher.png"), "PNG")
+        rgb_canvas.save(os.path.join(out_dir, "ic_launcher_round.png"), "PNG")
 
 
 if __name__ == "__main__":
