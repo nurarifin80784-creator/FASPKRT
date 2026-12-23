@@ -8,15 +8,17 @@
 </head>
 <body>
   <header class="topbar">
-    <div>
-      <div class="brand">FASPKRT 2027</div>
-      <div class="sub" id="regionLabel">Survei Konsumsi Rumah Tangga</div>
+    <div class="brand-wrap">
+      <img src="./logo.png" alt="Logo FASPKRT 2027" class="logo-img" />
+      <div>
+        <div class="brand">FASPKRT 2027</div>
+        <div class="sub" id="regionLabel">Survei Konsumsi Rumah Tangga</div>
+      </div>
     </div>
     <span class="pill" id="netBadge">Offline Ready</span>
   </header>
 
   <main class="container">
-    <!-- Login / Sesi Responden -->
     <section class="card" id="loginCard">
       <h2>Masuk Sesi Pencacahan</h2>
       <p class="muted">Pilih responden dari daftar atau isi manual untuk mulai mencatat.</p>
@@ -40,7 +42,6 @@
       </div>
     </section>
 
-    <!-- Workspace Utama -->
     <section class="hidden" id="workspace">
       <div class="card session-bar">
         <div>
@@ -53,10 +54,8 @@
         </div>
       </div>
 
-      <!-- Navigasi Modul -->
       <nav class="tabs" id="moduleTabs" aria-label="Modul Kuesioner"></nav>
 
-      <!-- Ringkasan -->
       <section class="stats">
         <div class="stat-box">
           <small>Total Entri</small>
@@ -72,7 +71,6 @@
         </div>
       </section>
 
-      <!-- Form Input -->
       <section class="card mt">
         <h3 id="activeModuleTitle">Modul BL</h3>
         <form id="entryForm">
@@ -111,7 +109,6 @@
         </form>
       </section>
 
-      <!-- Daftar Catatan -->
       <section class="card mt">
         <div class="row between">
           <h3>Daftar Catatan Tersimpan</h3>
@@ -124,7 +121,6 @@
       </section>
     </section>
 
-    <!-- Modal / Panel Pengaturan -->
     <section class="card hidden mt" id="settingsPanel">
       <h3>Pengaturan Koneksi & Data</h3>
       <label class="mt">
